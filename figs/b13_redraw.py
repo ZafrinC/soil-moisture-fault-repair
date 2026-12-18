@@ -3,7 +3,7 @@ with every label, tick and legend >= 8 pt. Data are read from results/*/latest; 
 
 Usage: python -m figs.b13_redraw
   figs/e3b_anatomy_2x2     <- results/b11_variants_original/latest/intervals_by_station.csv   5.73 x 2.0 in
-  figs/e3d_kingston_case   <- results/e3d_kingston_case/latest/{hourly,events}.csv           5.73 x 1.9 in
+  figs/e3d_kingston_case   <- results/e3d_kingston_case/latest/{hourly,events}.csv           5.73 x 1.6 in
   figs/b11_risk_coverage   <- results/b11_analyze/latest/a2_gate_{variants,matched}.csv       6.44 x 1.95 in
 Each figure is saved at exactly its figsize (no bbox cropping), so \\includegraphics[width=0.9\\textwidth]
 (= 6.44 in) prints it at 100%. The script then checks every Text artist has fontsize >= 8 and reads the font
@@ -103,8 +103,8 @@ def kingston():
     H = pd.read_csv(d / "hourly.csv", parse_dates=["time"])
     E = pd.read_csv(d / "events.csv", parse_dates=["time"])
     t = pd.to_datetime(H.time)
-    fig, ax = plt.subplots(3, 1, figsize=(W85, 1.9), sharex=True, layout="constrained",
-                           gridspec_kw={"height_ratios": [1.6, 0.55, 1.35]})
+    fig, ax = plt.subplots(3, 1, figsize=(W85, 1.6), sharex=True, layout="constrained",
+                           gridspec_kw={"height_ratios": [1.25, 0.5, 1.8]})
     fig.get_layout_engine().set(h_pad=0.01, w_pad=0.01, hspace=0.0)
     a = ax[0]
     ab = (H.status == ABSTAIN).to_numpy()
@@ -124,7 +124,7 @@ def kingston():
     fig.legend(*a.get_legend_handles_labels(), fontsize=FS, ncol=6, loc="outside upper center", frameon=False,
                handlelength=1.2, columnspacing=1.0, handletextpad=0.4, borderpad=0.0, markerscale=1.5)
     ax[1].bar(t, H.rain, width=1 / 24, color=OI["skyblue"])
-    ax[1].set_ylabel(f"Rain\n({RAINU})", fontsize=FS)
+    ax[1].text(0.30, 0.95, f"rain ({RAINU})", transform=ax[1].transAxes, ha="left", va="top", fontsize=FS)   # in-panel label (1.6 in height)
     r = ax[2]
     shown = [c for c in COMP if c != "drift"] + ["alarm"]      # drift is disabled in the frozen config
     labels = {"rules": "rules", "cusum": "CUSUM", "cross": "cross-depth", "aci": "ACI exceed.", "alarm": "any alarm"}
@@ -132,7 +132,7 @@ def kingston():
         m = H[f"c_{c}" if c != "alarm" else "alarm"].to_numpy(bool)
         r.plot(t[m], np.full(m.sum(), j), "|", ms=3, color="k" if c == "alarm" else OI["orange"])
     r.set_yticks(range(len(shown)), [labels[c] for c in shown])
-    r.set_ylim(-0.7, len(shown) - 0.3)
+    r.set_ylim(-0.6, len(shown) - 0.4)
     r.xaxis.set_major_locator(mdates.WeekdayLocator(byweekday=0, interval=2))
     r.xaxis.set_major_formatter(mdates.DateFormatter("%d %b"))
     for x in ax:
