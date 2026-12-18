@@ -2,9 +2,9 @@
 with every label, tick and legend >= 8 pt. Data are read from results/*/latest; nothing is recomputed.
 
 Usage: python -m figs.b13_redraw
-  figs/e3b_anatomy_2x2     <- results/b11_variants_original/latest/intervals_by_station.csv   5.73 x 2.0 in
+  figs/e3b_anatomy_2x2     <- results/b11_variants_original/latest/intervals_by_station.csv   5.73 x 1.75 in
   figs/e3d_kingston_case   <- results/e3d_kingston_case/latest/{hourly,events}.csv           5.73 x 1.6 in
-  figs/b11_risk_coverage   <- results/b11_analyze/latest/a2_gate_{variants,matched}.csv       6.44 x 1.95 in
+  figs/b11_risk_coverage   <- results/b11_analyze/latest/a2_gate_{variants,matched}.csv       6.44 x 1.75 in
 Each figure is saved at exactly its figsize (no bbox cropping), so \\includegraphics[width=0.9\\textwidth]
 (= 6.44 in) prints it at 100%. The script then checks every Text artist has fontsize >= 8 and reads the font
 sizes back from the PDF content streams.
@@ -61,7 +61,7 @@ def anatomy():
     short = {"conventional": "Conv.", "rf_abs": "RF abs", "rf_delta": "RF Δ", "lgbm_abs": "LGBM abs",
              "lgbm_delta": "LGBM Δ", "+normalized": "+norm", "+ACI": "+ACI", "+weighted CP": "+WCP"}
     alpha = 0.10
-    fig, ax = plt.subplots(2, 1, figsize=(W85, 2.0), sharex=True, layout="constrained",
+    fig, ax = plt.subplots(2, 1, figsize=(W85, 1.75), sharex=True, layout="constrained",
                            gridspec_kw={"height_ratios": [1.5, 1.0]})
     fig.get_layout_engine().set(h_pad=0.02, w_pad=0.02, hspace=0.02)
     rng = np.random.default_rng(0)
@@ -194,7 +194,7 @@ def risk_coverage():
     panel = {"heldout": "held-out (hybrid-v2)", "fresh_v3": "fresh (hybrid-v3)"}
 
     def draw(layout):
-        fig, ax = plt.subplots(1, len(keys), figsize=(W, 1.95), sharey=True, layout="constrained")
+        fig, ax = plt.subplots(1, len(keys), figsize=(W, 1.75), sharey=True, layout="constrained")
         ax = np.atleast_1d(ax)
         for a, k in zip(ax, keys):
             for v in col:
@@ -207,7 +207,8 @@ def risk_coverage():
             a.plot(100 * fr.unresolved_fault, fr.rmse_fault_locf_filled, "k*", ms=7, mfc="none", label="_frozen_filled")
             a.set_xlabel("Unresolved fault hours (%)", fontsize=FS)
             a.set_xlim(0, 40)
-            a.set_ylim(0.0400, 0.0585)
+            a.set_ylim(0.0370, 0.0585)
+            a.set_yticks([0.040, 0.045, 0.050, 0.055], ["0.040", "0.045", "0.050", "0.055"])
             a.tick_params(labelsize=FS)
             if layout == "inside":
                 a.text(0.98, 0.03, panel[k], transform=a.transAxes, fontsize=FS, ha="right", va="bottom")
