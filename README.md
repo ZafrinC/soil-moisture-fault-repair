@@ -1,4 +1,4 @@
-# Shift-aware soil-moisture fault detection, repair and abstention
+# Anchored Soil-Moisture Sensor Fault Repair Across 53 Unseen Stations: Transferable Reconstruction, Fault-Hour Uncertainty and Irrigation Impact
 
 Code for detecting faults in 5 cm soil-moisture readings, repairing them with an anchored LightGBM reconstructor, or
 abstaining, with adaptive conformal intervals. The framework is evaluated on NOAA USCRN stations never used in
@@ -7,6 +7,13 @@ development and judged by irrigation decisions as well as reconstruction error.
 This release contains code, the frozen configurations, the station lists, the fault table and the hyperparameter
 table. It contains **no data, no model weights and no results** other than those two tables. Every number can be
 regenerated from public USCRN data with the commands below.
+
+## Paper
+
+**Anchored Soil-Moisture Sensor Fault Repair Across 53 Unseen Stations: Transferable Reconstruction, Fault-Hour Uncertainty and Irrigation Impact**
+
+Zafrin Zinat Choudhury, Subrota Sarker Rabin, Md. Faisal Rahman Badal, Afra Tasnia Orchy, Minhaz Uddin Siam and Mahmuda Islam.
+Submitted to IEEE IATMSI-2027. The tag `v1.0-iatmsi2027` marks the code as submitted.
 
 ## Contents
 
@@ -31,6 +38,7 @@ regenerated from public USCRN data with the commands below.
 | `stations/development_and_heldout.csv` | The 25 original stations (`role` = dev for the 5 development stations, heldout for the 20 held-out stations) |
 | `stations/fresh.csv` | The fresh station set: 33 stations plus Asheville 8 SSW (WBAN 53877), which is reported separately as a same-site control because it lies 9 km from a development station |
 | `results/b11/fault_table.csv` | Every tuning, test and input fault: injection equation, amplitude range, duration, severity levels, realised shares, overlap rule; placement, auxiliary-input corruption, seeds and aggregation |
+| `literature/lit_table.csv`, `literature/SCREENING.md` | The literature screening: 54 studies from 2020-2026 rated on six properties (detection, repair, abstention, transfer, calibrated uncertainty, irrigation impact), plus the foundational references; search sources, years and criteria |
 | `results/hyperparams.csv` | Every frozen hyperparameter and threshold, with the revision that introduced it |
 
 ## Installation
