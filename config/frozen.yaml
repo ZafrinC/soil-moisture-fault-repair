@@ -1,4 +1,4 @@
-revision: 3
+revision: 4
 revision_history:
 - revision: 1
   replaces_sha256: b527ca05a43f5a9751d8fd876178f21657b2f14692ca3a78f66eb768b88c13fe
@@ -17,6 +17,13 @@ revision_history:
     identical features, ARX(p), causal Kalman filter) selected on development data
     only, for the anchoring ablation and extra baselines; no earlier setting changed'
   at: 2026-12-18 01:43
+- revision: 4
+  replaces_sha256: 18c6dd94a08688871f66fc797e482b8dade43e44c5373d00ccb4dd2ed11be0d1
+  reason: 'Re-freeze 4: alarm-conditional (Mondrian) repair-interval arm, static split
+    conformal on alarmed hours (anchor age <= 6 h / > 6 h), calibrated on development
+    stations (calibrate split, tuning-family faults, frozen hybrid-v2 alarms and gate);
+    evaluation arm only; no earlier setting changed'
+  at: 2026-12-18 11:42
 frozen_at: 2026-12-16 20:43
 source_runs:
   e_recon_dev: copy of results/e_recon_dev/20261216-1445
@@ -25,6 +32,7 @@ source_runs:
   e_policy_dev: copy of results/e_policy_dev/20261216-2038
   e_detect_dev_v3: copy of results/e_detect_dev_v3/20261217-1317
   b11_variants_dev: copy of results/b11_variants_dev/20261218-0104
+  b13_mondrian_dev: copy of results/b13_mondrian_dev/20261218-1135
 data:
   data:
     source_url: https://www.ncei.noaa.gov/pub/data/uscrn/products/hourly02/
@@ -294,6 +302,21 @@ intervals:
     C: 1.0
     weight_clip: 50.0
   aci_gamma_int: 0.001
+  mondrian_alarm:
+    calibrated_on: development stations, calibrate split 2023-01..06, tuning-family
+      faults (seeds 11/23/37/41/53), frozen hybrid-v2 alarms; rows = alarmed hours
+      the frozen gate repairs
+    score: '|truth - yhat| / s(gap, wet) (frozen residual scale)'
+    alpha: 0.1
+    applies_to: alarmed hours (non-alarmed hours keep the frozen ACI interval)
+    split_by_anchor_age: true
+    age_split_h: 6
+    q_all: 16.633164318267813
+    n_all: 5877
+    q_age_le: 22.305068794840434
+    n_age_le: 3320
+    q_age_gt: 8.270821032785793
+    n_age_gt: 2557
 policy:
   gate:
     tau_w: 0.02
@@ -308,3 +331,4 @@ policy:
   normal_mae_max: 0.005
 frozen_at_r2: 2026-12-17 13:37
 frozen_at_r3: 2026-12-18 01:43
+frozen_at_r4: 2026-12-18 11:42

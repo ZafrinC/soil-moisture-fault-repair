@@ -103,3 +103,8 @@ policy,,normal_mae_max,0.005,1,
 data,seeds,model,42,1,
 data,seeds,fault_tune,11 23 37 41 53,1,
 data,seeds,fault_test,101 202 303 404 505,1,
+intervals,mondrian_alarm,alpha,0.1,4,alarmed hours only; non-alarmed hours keep frozen ACI
+intervals,mondrian_alarm,age_split_h,6,4,anchor-age groups <= / > this value
+intervals,mondrian_alarm,q_age_le,22.31,4,calibrated on 3320 development rows
+intervals,mondrian_alarm,q_age_gt,8.271,4,calibrated on 2557 development rows
+intervals,mondrian_alarm,q_all,16.63,4,single-group quantile (not used: groups split)

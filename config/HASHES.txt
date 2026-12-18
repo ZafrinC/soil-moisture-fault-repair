@@ -2,3 +2,4 @@ SHA-256 of the released frozen configurations (each revision only adds settings;
 r1  ec0258174c530af46ca09410b61f49aa7db066c46f523ac9beada2246e870227
 r2  f49115406eff835f8be71e9bece3daf8eebaf218a41b79585210a218c284f58d
 r3  18c6dd94a08688871f66fc797e482b8dade43e44c5373d00ccb4dd2ed11be0d1
+r4  ae25db900ee6d205abfdd3ff5dac3d77fd326f05c41ea469ac4e1c0c4c003191

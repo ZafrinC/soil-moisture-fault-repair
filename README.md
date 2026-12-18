@@ -25,9 +25,9 @@ regenerated from public USCRN data with the commands below.
 | `figs/` | Figure style and figure scripts |
 | `tests/` | Unit tests, including `test_no_leak.py` (tuning code must not import the test fault family) and `test_frozen_guard.py` |
 | `config/base.yaml` | Paths, data columns, splits |
-| `config/frozen.yaml`, `config/frozen.sha256` | Frozen revision 3 (current), with its SHA-256 |
-| `config/history/` | Frozen revisions 1 and 2, with their SHA-256 |
-| `config/HASHES.txt` | SHA-256 of revisions 1-3 |
+| `config/frozen.yaml`, `config/frozen.sha256` | Frozen revision 4 (current), with its SHA-256 |
+| `config/history/` | Frozen revisions 1-3, with their SHA-256 |
+| `config/HASHES.txt` | SHA-256 of revisions 1-4 |
 | `stations/development_and_heldout.csv` | The 25 original stations (`role` = dev for the 5 development stations, heldout for the 20 held-out stations) |
 | `stations/fresh.csv` | The fresh station set: 33 stations plus Asheville 8 SSW (WBAN 53877), which is reported separately as a same-site control because it lies 9 km from a development station |
 | `results/b11/fault_table.csv` | Every tuning, test and input fault: injection equation, amplitude range, duration, severity levels, realised shares, overlap rule; placement, auxiliary-input corruption, seeds and aggregation |
@@ -57,7 +57,8 @@ All reported runs used Python 3.14.6 on Windows 11, CPU only. `requirements-lock
 - Each revision only adds settings, and each was committed before any scoring that used it:
   - **revision 1:** the original selection;
   - **revision 2:** adds hybrid-v3, selected on development data only, before the fresh-station test;
-  - **revision 3:** adds the anchoring-ablation variants and the ARX / Kalman-filter baselines, selected on development data only.
+  - **revision 3:** adds the anchoring-ablation variants and the ARX / Kalman-filter baselines, selected on development data only;
+  - **revision 4:** adds the alarm-conditional (Mondrian) repair-interval arm, calibrated on development stations with tuning-family faults only (an evaluation arm; no earlier setting or result changes).
   - `revision_history` inside the file records each change.
 - The released configuration files differ from the internal ones only in the identifier and comments of one comparison policy (renamed `risk_aware`). The SHA-256 values in this release refer to the released files.
 
@@ -113,16 +114,18 @@ below 2.5 GB.
 | 26 | `experiments.b11_prevalence` | fault prevalence 1 / 5 / 10 / 20 % | 45 min |
 | 27 | `experiments.b11_variants_dev`, then `experiments.write_frozen_r3` | anchoring ablation and baselines selected on development data; revision 3 | 39 min, 1 s |
 | 28 | `experiments.b11_variants_score --set original`, `--set fresh` | variant reconstruction and intervals on held-out and fresh stations | 43 min, 55 min |
+| 28b | `experiments.b13_mondrian_dev`, then `experiments.write_frozen_r4` | alarm-conditional interval calibrated on development data; revision 4 | 6 min, 1 s |
+| 28c | `experiments.b13_mondrian_score`, `experiments.b13_eval`, `experiments.b13_v3_dev` | Mondrian arm on held-out and fresh stations (needs step 21); Table without Kingston and station-level margin tests; hybrid-v3 false alarms on development stations | ≈ 6 min, 1 min, 10 min |
 | 29 | `edge.export_m2cgen`, then `pio run` in `edge/esp32`, `edge.laptop_latency` | microcontroller export, build and laptop latency | < 1 min each |
-| 30 | `figs.framework`, `figs.paper_col` | framework diagram and column-width figures | seconds |
+| 30 | `figs.framework`, `figs.paper_col`, `figs.b13_redraw` | framework diagram, column-width figures, and the three full-width figures redrawn at print size from saved CSVs | seconds |
 
-- `write_frozen`, `write_frozen_r2` and `write_frozen_r3` refuse to overwrite or skip a revision.
-- To reproduce the scoring without re-running the selection, keep the released `config/frozen.yaml`: it contains every setting of revisions 1-3, and revisions 1 and 2 settings are unchanged in it.
+- `write_frozen`, `write_frozen_r2`, `write_frozen_r3` and `write_frozen_r4` refuse to overwrite or skip a revision.
+- To reproduce the scoring without re-running the selection, keep the released `config/frozen.yaml`: it contains every setting of revisions 1-4, and revisions 1-3 settings are unchanged in it.
 
 ## Reproducing each table and figure
 
 Run the prerequisite steps in the run order first: data, station selection and the development selection with frozen
-revisions 1-3 (steps 1-8, 18 and 27). Each script writes its CSVs to `results/<experiment>/latest/` and its figures to
+revisions 1-4 (steps 1-8, 18, 27 and 28b). Each script writes its CSVs to `results/<experiment>/latest/` and its figures to
 `figs/`.
 
 | Paper item | Produced by | Output |
@@ -145,6 +148,10 @@ revisions 1-3 (steps 1-8, 18 and 27). Each script writes its CSVs to `results/<e
 | In-text: fresh-cohort irrigation | `experiments.b10_score --set fresh` | `results/b10_fresh/latest/trigger.csv`, `paired_tests.csv` |
 | In-text: paired tests, effect sizes and CIs | `experiments.e10_stats`, `experiments.b11_effects` | `results/e10_stats/latest/`; `results/b11_effects/latest/effect_sizes.csv` |
 | In-text: ESP32 flash and C-vs-Python agreement | `edge.export_m2cgen`, `pio run` in `edge/esp32`, `edge.laptop_latency` | PlatformIO build report; `results/e11/latest/laptop_latency.json` |
+| In-text: alarm-conditional (Mondrian) interval on repaired / abstained / false-alarm hours; gate width sensitivity | `experiments.b13_mondrian_score` | `results/b13_mondrian_score/latest/interval_subsets.csv`, `repaired_station_summary.csv`, `gate_sensitivity.csv` |
+| In-text: coverage by hour type without Kingston; station-level margin of the gate over LOCF | `experiments.b13_eval` | `results/b13_eval/latest/table2_excl_kingston.csv`, `margin_station_tests.csv` |
+| Check: hybrid-v3 false alarms on development stations | `experiments.b13_v3_dev` | `results/b13_v3_dev/latest/detection_overall.csv` |
+| Figures at print size (Figs. 2, risk-coverage, Kingston) | `figs.b13_redraw` | `figs/e3b_anatomy_2x2.pdf`, `figs/b11_risk_coverage.pdf`, `figs/e3d_kingston_case.pdf` |
 | Fault table (repository) | `experiments.b11_fault_table` | `results/b11/fault_table.csv` |
 
 ## License
