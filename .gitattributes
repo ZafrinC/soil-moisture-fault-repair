@@ -1,2 +1,4 @@
 config/frozen.yaml -text
 config/frozen.sha256 -text
+config/history/* -text
+config/HASHES.txt -text
