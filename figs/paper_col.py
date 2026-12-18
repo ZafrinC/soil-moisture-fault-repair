@@ -1,6 +1,6 @@
 """Single-column paper figures (B9 v3):
   figs/e1_station_map_col.{pdf,png}  3.5 x 2.2 in station map
-  figs/e9_irrigation_col.{pdf,png}   3.5 x 2.4 in irrigation decision errors (trigger + FAO-56)
+  figs/e9_irrigation_col.{pdf,png}   3.5 x 1.8 in irrigation decision errors (trigger + FAO-56)
 
 Redrawn from saved results only (no rerun). Run: python -m figs.paper_col
 """
@@ -54,7 +54,7 @@ def irrigation():
     pols = ["none", "always_locf", "always_rf", "risk_aware", "always_lgbm", "gated_lgbm_aci",
             "oracle_lgbm", "oracle_gated"]
     y = np.arange(len(pols))[::-1]
-    fig, axs = plt.subplots(1, 2, figsize=(SINGLE, 2.4), sharey=True)
+    fig, axs = plt.subplots(1, 2, figsize=(SINGLE, 1.8), sharey=True)
     for ax, df, f, m, xl in ((axs[0], tg, "false_events", "missed_events", "Threshold-trigger events"),
                              (axs[1], bk, "false_irrigation_days", "missed_irrigation_days", "FAO-56 decision days")):
         ax.barh(y + 0.2, df.loc[pols, f], 0.4, color=COLORS["rules"], label="false")
@@ -64,7 +64,8 @@ def irrigation():
         ax.axhline(1.5, color="0.6", lw=0.5, ls=":")   # oracle policies below the line
     axs[0].xaxis.set_major_locator(plt.MaxNLocator(3))
     axs[1].xaxis.set_major_locator(plt.MaxNLocator(3))
-    axs[0].set_yticks(y, [NICE[p] for p in pols], fontsize=6)
+    lab = {**NICE, "gated_lgbm_aci": "Gated (frozen)"}   # Fig. 5 label only
+    axs[0].set_yticks(y, [lab[p] for p in pols], fontsize=6)
     axs[0].legend(fontsize=6, frameon=False, loc="lower right", handlelength=1.0)
     fig.tight_layout(pad=0.3, w_pad=0.6)
     savefig(fig, "e9_irrigation_col")

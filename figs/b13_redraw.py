@@ -2,9 +2,9 @@
 with every label, tick and legend >= 8 pt. Data are read from results/*/latest; nothing is recomputed.
 
 Usage: python -m figs.b13_redraw
-  figs/e3b_anatomy_2x2     <- results/b11_variants_original/latest/intervals_by_station.csv   5.73 x 2.35 in
-  figs/e3d_kingston_case   <- results/e3d_kingston_case/latest/{hourly,events}.csv           5.73 x 2.16 in
-  figs/b11_risk_coverage   <- results/b11_analyze/latest/a2_gate_{variants,matched}.csv       6.44 x 2.2 in
+  figs/e3b_anatomy_2x2     <- results/b11_variants_original/latest/intervals_by_station.csv   5.73 x 2.0 in
+  figs/e3d_kingston_case   <- results/e3d_kingston_case/latest/{hourly,events}.csv           5.73 x 1.9 in
+  figs/b11_risk_coverage   <- results/b11_analyze/latest/a2_gate_{variants,matched}.csv       6.44 x 1.95 in
 Each figure is saved at exactly its figsize (no bbox cropping), so \\includegraphics[width=0.9\\textwidth]
 (= 6.44 in) prints it at 100%. The script then checks every Text artist has fontsize >= 8 and reads the font
 sizes back from the PDF content streams.
@@ -61,7 +61,7 @@ def anatomy():
     short = {"conventional": "Conv.", "rf_abs": "RF abs", "rf_delta": "RF Δ", "lgbm_abs": "LGBM abs",
              "lgbm_delta": "LGBM Δ", "+normalized": "+norm", "+ACI": "+ACI", "+weighted CP": "+WCP"}
     alpha = 0.10
-    fig, ax = plt.subplots(2, 1, figsize=(W85, 2.35), sharex=True, layout="constrained",
+    fig, ax = plt.subplots(2, 1, figsize=(W85, 2.0), sharex=True, layout="constrained",
                            gridspec_kw={"height_ratios": [1.5, 1.0]})
     fig.get_layout_engine().set(h_pad=0.02, w_pad=0.02, hspace=0.02)
     rng = np.random.default_rng(0)
@@ -103,7 +103,7 @@ def kingston():
     H = pd.read_csv(d / "hourly.csv", parse_dates=["time"])
     E = pd.read_csv(d / "events.csv", parse_dates=["time"])
     t = pd.to_datetime(H.time)
-    fig, ax = plt.subplots(3, 1, figsize=(W85, 2.16), sharex=True, layout="constrained",
+    fig, ax = plt.subplots(3, 1, figsize=(W85, 1.9), sharex=True, layout="constrained",
                            gridspec_kw={"height_ratios": [1.6, 0.55, 1.35]})
     fig.get_layout_engine().set(h_pad=0.01, w_pad=0.01, hspace=0.0)
     a = ax[0]
@@ -194,7 +194,7 @@ def risk_coverage():
     panel = {"heldout": "held-out (hybrid-v2)", "fresh_v3": "fresh (hybrid-v3)"}
 
     def draw(layout):
-        fig, ax = plt.subplots(1, len(keys), figsize=(W, 2.2), sharey=True, layout="constrained")
+        fig, ax = plt.subplots(1, len(keys), figsize=(W, 1.95), sharey=True, layout="constrained")
         ax = np.atleast_1d(ax)
         for a, k in zip(ax, keys):
             for v in col:
