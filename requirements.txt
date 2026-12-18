@@ -1,0 +1,19 @@
+# Python 3.14.6 (Windows 11, CPU). Direct dependencies, exact versions used for every reported run.
+numpy==2.5.5
+pandas==3.1.2
+pyarrow==26.0.1
+scipy==1.18.1
+scikit-learn==1.10.0
+lightgbm==4.7.0
+statsmodels==0.15.0
+matplotlib==3.11.2
+PyYAML==6.0.5
+requests==2.34.2
+pyshp==3.2.0
+pytest==9.2.0
+torch==2.15.0
+pypots==2.1
+m2cgen==0.10.0
+psutil==7.2.2
+# platformio (only for the ESP32 build in edge/esp32)
+platformio==6.2.0

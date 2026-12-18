@@ -1,0 +1,310 @@
+revision: 3
+revision_history:
+- revision: 1
+  replaces_sha256: b527ca05a43f5a9751d8fd876178f21657b2f14692ca3a78f66eb768b88c13fe
+  reason: conventional risk-aware baseline corrected to the original publication of this baseline definition (u<=tau_r
+    -> LOCF, else abstain); tau_r re-tuned on dev; test family gained stuck variants
+    (not a tuned setting). No held-out run before this.
+  at: 2026-12-16 20:43
+- revision: 2
+  replaces_sha256: ec0258174c530af46ca09410b61f49aa7db066c46f523ac9beada2246e870227
+  reason: 'Re-freeze 2: hybrid-v3 selected on development data only, motivated by
+    the held-out false-alarm diagnosis; validated on a fresh station set'
+  at: 2026-12-17 13:37
+- revision: 3
+  replaces_sha256: f49115406eff835f8be71e9bece3daf8eebaf218a41b79585210a218c284f58d
+  reason: 'Re-freeze 3: B11 reconstructor variants (RF/LightGBM x absolute/delta on
+    identical features, ARX(p), causal Kalman filter) selected on development data
+    only, for the anchoring ablation and extra baselines; no earlier setting changed'
+  at: 2026-12-18 01:43
+frozen_at: 2026-12-16 20:43
+source_runs:
+  e_recon_dev: copy of results/e_recon_dev/20261216-1445
+  e_detect_dev: copy of results/e_detect_dev/20261216-1920
+  e_detect_dev_v2: copy of results/e_detect_dev_v2/20261216-1940
+  e_policy_dev: copy of results/e_policy_dev/20261216-2038
+  e_detect_dev_v3: copy of results/e_detect_dev_v3/20261217-1317
+  b11_variants_dev: copy of results/b11_variants_dev/20261218-0104
+data:
+  data:
+    source_url: https://www.ncei.noaa.gov/pub/data/uscrn/products/hourly02/
+    stations_url: https://www.ncei.noaa.gov/pub/data/uscrn/products/stations.tsv
+    years:
+    - 2019
+    - 2020
+    - 2021
+    - 2022
+    - 2023
+    - 2024
+    - 2025
+    study_start: 2019-01-01 00:00
+    study_end: 2024-12-31 23:00
+    exclude_states:
+    - AK
+    - HI
+    raw_dir: data/raw
+    processed_dir: data/processed
+    sentinels:
+    - -99999.0
+    - -9999.0
+    - -99.0
+    - -99.0
+    sentinel_floor: -99.0
+    qc_flag_columns:
+      SOLARAD: SOLARAD_FLAG
+      RH_HR_AVG: RH_HR_AVG_FLAG
+    target: SOIL_MOISTURE_5
+    columns:
+    - SOIL_MOISTURE_5
+    - SOIL_MOISTURE_10
+    - SOIL_TEMP_5
+    - SOIL_TEMP_10
+    - P_CALC
+    - T_HR_AVG
+    - RH_HR_AVG
+    - SOLARAD
+    met_predictors:
+    - P_CALC
+    - T_HR_AVG
+    - RH_HR_AVG
+    - SOLARAD
+    - SOIL_TEMP_5
+    - SOIL_TEMP_10
+  eligibility:
+    sm_range:
+    - 0.0
+    - 1.0
+    min_soil_temp_c: 0.0
+    min_eligible_nonfrozen: 0.8
+    min_eligible_all: 0.5
+    min_eligible_nonfrozen_per_season_set: 0.6
+    max_test_missing: 0.3
+  splits:
+    train:
+    - '2019-01-01'
+    - '2021-12-31'
+    tune:
+    - '2022-01-01'
+    - '2022-12-31'
+    calibrate:
+    - '2023-01-01'
+    - '2023-06-30'
+    test_windows:
+    - - '2023-07-01'
+      - '2023-08-31'
+    - - '2023-09-01'
+      - '2023-10-31'
+    - - '2023-11-01'
+      - '2023-12-31'
+    - - '2024-01-01'
+      - '2024-02-29'
+    - - '2024-03-01'
+      - '2024-04-30'
+    - - '2024-05-01'
+      - '2024-06-30'
+    - - '2024-07-01'
+      - '2024-08-31'
+    - - '2024-09-01'
+      - '2024-10-31'
+    - - '2024-11-01'
+      - '2024-12-31'
+    warmup_hours: 24
+  seeds:
+    model: 42
+    fault_tune:
+    - 11
+    - 23
+    - 37
+    - 41
+    - 53
+    fault_test:
+    - 101
+    - 202
+    - 303
+    - 404
+    - 505
+stations:
+  '53878': dev
+  '53182': dev
+  '22016': dev
+  '03063': dev
+  '54810': dev
+  '23904': heldout
+  '63869': heldout
+  03759: heldout
+  '53968': heldout
+  04990: heldout
+  '94079': heldout
+  '53139': heldout
+  03048: heldout
+  '53138': heldout
+  '04127': heldout
+  '94074': heldout
+  04138: heldout
+  '63849': heldout
+  '63838': heldout
+  '23908': heldout
+  '64758': heldout
+  '54794': heldout
+  '54797': heldout
+  '53152': heldout
+  '04223': heldout
+reconstructors:
+  lgbm_delta:
+    num_leaves: 31
+    learning_rate: 0.03
+    n_estimators: 300
+  lgbm_edge:
+    num_leaves: 7
+    learning_rate: 0.1
+    n_estimators: 100
+  rf_nolag:
+    n_estimators: 200
+    min_samples_leaf: 5
+  knn:
+    k: 5
+  saits:
+    n_layers: 2
+    d_model: 64
+    epochs: 30
+    window: 96
+  brits:
+    hidden: 64
+    epochs: 30
+    window: 96
+  model_seed: 42
+  b11_variants:
+    selected_on: development stations, tune year 2022, gap blocks 3-48 h, seeds 11
+      and 23, min RMSE
+    features: identical to lgbm_delta (features/build.py LGBM_FEATURES) for every
+      tree variant
+    lgbm_abs:
+      num_leaves: 15
+      learning_rate: 0.1
+      n_estimators: 300
+    rf_abs:
+      n_estimators: 100
+      min_samples_leaf: 20
+      max_features: 0.66
+      max_samples: 0.5
+    rf_delta:
+      n_estimators: 100
+      min_samples_leaf: 5
+      max_features: 0.33
+      max_samples: 0.5
+    lgbm_delta: = reconstructors.lgbm_delta (unchanged)
+    arx:
+      p: 24
+    kalman_filter:
+      q: 0.0001
+      r: 1.0e-07
+residual_scale:
+  gmax: 72
+  wet_mm_6h: 0.2
+  fit_on: development calibrate split
+detectors:
+  rules:
+    max_step: 0.01
+    const_run: 9
+  crossdepth:
+    thr1: 0.01
+    thr6: null
+  flagit_like:
+    tau_jump: 0.1
+    plateau_h: 24.0
+  iforest:
+    q: 0.99
+  lstm_ae:
+    q: 0.999
+    seq: 24
+    hidden: 32
+    epochs: 5
+  cusum:
+    k: 3.0
+    h: 40.0
+    t_reset: 12
+  hybrid_v1_failed:
+    m: 8
+    gamma: 0.05
+    scale: 2.0
+    k: 3.0
+    h: 80.0
+    thr1: 0.02
+    thr6: null
+    alpha: 0.1
+    t_reset: 12
+  drift_cusum:
+    kd: 4
+    hd: 10
+    drift_wet_hold: false
+  hybrid:
+    flagit_tau_jump: 0.1
+    flagit_plateau_h: 24
+    cross_thr1: 0.02
+    k: 3.0
+    h_dry: 120
+    h_wet: 160
+    m_dry: 6
+    m_wet: null
+    gamma: 0.005
+    alpha: 0.1
+    t_reset: 12
+    use_drift: false
+    kd: null
+    hd: null
+    drift_wet_hold: null
+    drift_mad: 0.006671691428124904
+  far_max: 0.05
+  hybrid_v3:
+    base: detectors.hybrid (hybrid-v2), all other settings identical
+    flagit_tau_rel: 0.1
+    flagit_delta_abs: 0.003
+    flagit_plateau_h: 24
+    selected_on: 'development stations, tune 2022, tuning fault family, seeds 11 and
+      23; rule: max macro-F1 s.t. FAR <= 5% at every development station'
+    grid:
+      flagit_delta_abs:
+      - 0.003
+      - 0.005
+      - 0.01
+      flagit_plateau_h:
+      - 9
+      - 12
+      - 18
+      - 24
+    _tune_macro_f1: 0.29025561254560606
+    _tune_max_station_far: 0.03400338155175653
+intervals:
+  alpha: 0.1
+  aci_gamma: 0.005
+  aci_gamma_grid:
+  - 0.001
+  - 0.005
+  - 0.01
+  - 0.05
+  cqr_quantiles:
+  - 0.05
+  - 0.95
+  local_recal_days:
+  - 3
+  - 7
+  - 14
+  weighted_cp:
+    classifier: logistic regression
+    C: 1.0
+    weight_clip: 50.0
+  aci_gamma_int: 0.001
+policy:
+  gate:
+    tau_w: 0.02
+    tau_d: 0.01
+    _feasible: true
+  risk_aware:
+    tau_r: 0.1
+    _feasible: true
+    _definition: 'original baseline publication: on baseline-rules alarm, u = |RF-nolag - LOCF|; u <= tau_r
+      -> repair with LOCF, else abstain'
+  review_burden_max: 0.05
+  normal_mae_max: 0.005
+frozen_at_r2: 2026-12-17 13:37
+frozen_at_r3: 2026-12-18 01:43

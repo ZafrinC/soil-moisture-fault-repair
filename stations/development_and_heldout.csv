@@ -1,0 +1,26 @@
+wban,station,state,lat,lon,region,role,eligible_fraction,eligible_nonfrozen,worst_season_set,elig_sm5,elig_sm10,elig_dev_periods,elig_test,test_missing,frozen_frac,texture,sand_pct,silt_pct,clay_pct,soil_mapunit,soil_source,elevation_ft
+53878,Asheville 13 S,NC,35.42,-82.56,Southeast humid,dev,0.9974,0.9978,0.9761,0.9974,0.9983,0.9982,0.995,0.005,0.0003612,loam,43.0,39.5,17.5,"Hayesville loam, 7 to 15 percent slopes",SSURGO,2103
+53182,Goodwell 2 SE,OK,36.57,-101.6,Great Plains,dev,0.9895,0.9948,0.9419,0.9895,0.9954,0.9906,0.9865,0.01348,0.005303,clay loam,27.1,41.9,31.0,"Ulysses clay loam, 0 to 1 percent slopes",SSURGO,3282
+22016,Panther Junction 2 N,TX,29.35,-103.2,Southwest arid,dev,0.9993,0.9995,0.9972,0.9993,0.9995,0.9993,0.9995,0.0005303,0.0002281,sandy loam,63.0,19.0,18.0,"Altar gravelly sandy loam, 1 to 8 percent slopes",SSURGO,3494
+03063,La Junta 17 WSW,CO,37.86,-103.8,Mountain West,dev,0.8707,0.9388,0.9914,0.8709,0.9228,0.8467,0.9423,0.05576,0.07256,silt loam,11.0,67.0,22.0,"Manvel silt loam, dry, 0 to 2 percent slopes",SSURGO,4386
+54810,Chatham 1 SE,MI,46.33,-86.92,Midwest,dev,0.998,0.998,0.9911,0.998,0.9983,0.9988,0.9958,0.004167,0.0,silt loam,46.5,50.3,3.2,"Shoepac-Ensley complex, 0 to 6 percent slopes",SSURGO,875
+23904,Batesville 8 WNW,AR,35.82,-91.78,Southeast humid,heldout,0.9676,0.9678,0.9777,0.9691,0.9714,0.958,0.9964,0.003561,0.0001521,silt loam,11.0,74.0,15.0,"Peridge silt loam, 3 to 8 percent slopes",SSURGO,455
+63869,Fairhope 3 NE,AL,30.55,-87.88,Southeast humid,heldout,0.9405,0.9405,0.9819,0.9413,0.9766,0.9235,0.9913,0.008712,0.0,sand,90.0,5.0,5.0,"Lakeland loamy fine sand, 0 to 5 percent slopes",SSURGO,95
+03759,Charlottesville 2 SSE,VA,38.0,-78.47,Southeast humid,heldout,0.8117,0.8117,0.9872,0.8117,0.8693,0.7499,0.9961,0.003864,0.0,silt loam,20.0,55.0,25.0,"Meadowville silt loam, 2 to 7 percent slopes",SSURGO,1177
+53968,Palestine 6 WNW,TX,31.78,-95.72,Great Plains,heldout,0.9709,0.9709,0.9863,0.9712,0.9773,0.9625,0.9958,0.004167,0.0,sandy loam,64.6,26.9,8.5,"Darco, Kirvin, and Tenaha soils, sloping",SSURGO,383
+04990,Sioux Falls 14 NNE,SD,43.73,-96.62,Great Plains,heldout,0.8221,0.9008,0.8317,0.8225,0.8473,0.7841,0.9354,0.0622,0.0874,silt loam,12.0,62.0,26.0,"Nora-Crofton complex, 6 to 9 percent slopes",SSURGO,1594
+94079,Whitman 5 ENE,NE,42.07,-101.4,Great Plains,heldout,0.789,0.963,0.7477,0.7937,0.8336,0.7528,0.897,0.103,0.1807,sand,94.0,3.0,3.0,"Valentine fine sand, rolling and hilly, 9 to 60 percent slopes",SSURGO,3740
+53139,Stovepipe Wells 1 SW,CA,36.6,-117.1,Southwest arid,heldout,0.9861,0.9861,0.9979,0.9863,0.9861,0.9816,0.9998,0.0002273,0.0,sand,98.0,1.0,1.0,"Torriorthents, Torripsamments, and Haplargids; hyperthermic fan piedmonts",SSURGO,84
+03048,Socorro 20 N,NM,34.36,-106.9,Southwest arid,heldout,0.8555,0.881,0.9882,0.8557,0.8849,0.815,0.9763,0.02303,0.02899,clay,10.4,24.6,65.0,"Rock outcrop-Badland complex, 25 to 100 percent slopes",SSURGO,4847
+53138,Baker 5 W,NV,39.01,-114.2,Southwest arid,heldout,0.8191,0.9389,0.9305,0.8241,0.9257,0.7961,0.8878,0.1069,0.1276,loam,44.3,40.7,15.0,Badena association,SSURGO,6617
+04127,Murphy 10 W,ID,43.2,-116.8,Mountain West,heldout,0.8572,0.9949,0.9851,0.8637,0.9117,0.8385,0.9133,0.06348,0.1384,sandy loam,65.1,18.9,16.0,"Hardtrigger-Gariper-Diawell complex, 2 to 20 percent slopes",SSURGO,3950
+94074,Nunn 7 NNE,CO,40.81,-104.8,Mountain West,heldout,0.7724,0.9696,0.8192,0.7758,0.8379,0.7382,0.8745,0.1255,0.2034,clay loam,43.0,26.0,31.0,"Nunn clay loam, 0 to 6 percent slopes",SSURGO,5390
+04138,Brigham City 28 WNW,UT,41.62,-112.5,Mountain West,heldout,0.707,0.9575,0.8537,0.7085,0.7516,0.6714,0.8132,0.1825,0.2617,silt loam,11.3,67.7,21.0,"Kearns-Stingal complex, 6 to 10 percent slopes",SSURGO,4951
+63849,Bowling Green 21 NNE,KY,37.25,-86.23,Midwest,heldout,0.9974,0.9974,0.9972,0.9974,0.9974,0.997,0.9986,0.001439,0.0,loam,46.0,42.0,12.0,"Lily loam, 6 to 12 percent slopes, eroded",SSURGO,790
+63838,Versailles 3 NNW,KY,38.09,-84.75,Midwest,heldout,0.9889,0.9918,0.8986,0.9889,0.9982,0.9891,0.9883,0.01167,0.002927,silt loam,7.0,76.0,17.0,"Bluegrass-Maury silt loams, 2 to 6 percent slopes",SSURGO,891
+23908,Joplin 24 N,MO,37.43,-94.58,Midwest,heldout,0.8799,0.8854,0.9222,0.8803,0.8831,0.8432,0.9895,0.01053,0.006254,silt loam,13.0,67.0,20.0,"Parsons silt loam, 0 to 1 percent slopes",SSURGO,952
+64758,Ithaca 13 E,NY,42.44,-76.25,Northeast,heldout,0.9291,0.9556,0.9081,0.9391,0.9341,0.9162,0.9677,0.03227,0.02773,loam,43.3,39.7,17.0,"Howard gravelly loam, 3 to 8 percent slopes",SSURGO,1228
+54794,Durham 2 N,NH,43.17,-70.93,Northeast,heldout,0.8679,0.93,0.8868,0.8679,0.9098,0.8331,0.9717,0.02826,0.0668,sandy loam,65.0,28.5,6.5,"Hollis-Charlton fine sandy loams, 3 to 8 percent slopes",SSURGO,119
+54797,Kingston 1 W,RI,41.48,-71.54,Northeast,heldout,0.8625,0.9382,0.7303,0.8639,0.8884,0.8377,0.9367,0.06333,0.08071,silt loam,27.0,66.0,7.0,"Enfield silt loam, 3 to 8 percent slopes",SSURGO,106
+53152,Santa Barbara 11 W,CA,34.41,-119.9,Pacific,heldout,0.9784,0.9784,0.9944,0.9788,0.9794,0.9719,0.998,0.002045,0.0,sand,98.0,2.0,0.0,Dune Land,"SSURGO, nearest mapped point 250 m",18
+04223,Darrington 21 NNE,WA,48.54,-121.5,Pacific,heldout,0.9262,0.9543,0.6793,0.9264,0.9386,0.934,0.9026,0.09742,0.02948,sandy loam,63.9,30.6,5.5,"Wiseman channery sandy loam, 0 to 8 percent slopes",SSURGO,407

@@ -1,0 +1,131 @@
+# base.yaml: settings that are fixed by the study design.
+# Hyperparameters and thresholds chosen on development data go to frozen.yaml in B3.
+
+data:
+  source_url: https://www.ncei.noaa.gov/pub/data/uscrn/products/hourly02/
+  stations_url: https://www.ncei.noaa.gov/pub/data/uscrn/products/stations.tsv
+  # 2025 files are fetched only because the last LST hours of 2024-12-31 sit in
+  # the 2025 UTC file. Nothing after 2024-12-31 23:00 LST is used.
+  years: [2019, 2020, 2021, 2022, 2023, 2024, 2025]
+  study_start: "2019-01-01 00:00"   # LST, hour-beginning
+  study_end: "2024-12-31 23:00"     # LST, hour-beginning (inclusive)
+  exclude_states: [AK, HI]
+  raw_dir: data/raw
+  processed_dir: data/processed
+  # -99999 also occurs (SOLARAD). Any value <= sentinel_floor is treated as missing:
+  # no physical value of the 8 used variables is that low.
+  sentinels: [-99999.0, -9999.0, -99.0, -99.000]
+  sentinel_floor: -99.0
+  qc_flag_columns:            # value set to NaN when its flag is not 0 (README Note G)
+    SOLARAD: SOLARAD_FLAG
+    RH_HR_AVG: RH_HR_AVG_FLAG
+  target: SOIL_MOISTURE_5
+  columns: [SOIL_MOISTURE_5, SOIL_MOISTURE_10, SOIL_TEMP_5, SOIL_TEMP_10,
+            P_CALC, T_HR_AVG, RH_HR_AVG, SOLARAD]
+  met_predictors: [P_CALC, T_HR_AVG, RH_HR_AVG, SOLARAD, SOIL_TEMP_5, SOIL_TEMP_10]
+
+eligibility:
+  sm_range: [0.0, 1.0]
+  min_soil_temp_c: 0.0        # strict: soil temp at 5 and 10 cm must be > 0 C for an hour to be eligible
+  # --- Station screening rule (revised 2026-12-16, fixed before any model was fitted).
+  # An hour is FROZEN when soil temp at 5 or 10 cm <= 0 C;
+  # hours with unknown soil temp count as non-frozen (and are ineligible), which is conservative.
+  # Reason: frozen soil is excluded by design (sensors do not measure liquid water reliably),
+  # so counting frozen hours against a station penalised cold climates for a physical state,
+  # not for data quality. Under the original all-hours 80% rule only 2 of 18 Mountain West
+  # stations passed.
+  min_eligible_nonfrozen: 0.80  # eligible / non-frozen hours, 2019-2024 (data quality when measurable)
+  min_eligible_all: 0.50        # eligible / all hours, 2019-2024 (enough usable data overall)
+  # Test windows grouped by calendar months ("season sets"): Jul-Aug (2023+2024), Sep-Oct (2023+2024),
+  # Nov-Dec (2023+2024), Jan-Feb 2024, Mar-Apr 2024, May-Jun 2024. Each set needs eligible /
+  # non-frozen hours >= this, and a set with no non-frozen hours fails. Reason: each station must
+  # contribute to most test windows, so per-window scores are not driven by a few warm stations.
+  min_eligible_nonfrozen_per_season_set: 0.60
+  max_test_missing: 0.30      # study protocol: replace station if > 30% of test-period hours lack a usable reading
+
+stations:
+  n_total: 25
+  n_dev: 5
+  # Region by state. TX is split at 103 W (Trans-Pecos -> Southwest arid).
+  regions:
+    Southeast humid: [AL, FL, GA, SC, NC, TN, MS, LA, AR, VA]
+    Great Plains: [ND, SD, NE, KS, OK, TX]
+    Southwest arid: [AZ, NM, NV]
+    Mountain West: [MT, WY, CO, UT, ID]
+    Midwest: [IA, MN, WI, MI, IL, IN, OH, MO, KY]
+    Northeast: [ME, NH, VT, MA, RI, CT, NY, NJ, PA, DE, MD, WV]
+    Pacific: [CA, OR, WA]
+  tx_southwest_lon: -103.0
+  # Station-level corrections where the state label misstates the climate:
+  region_overrides:
+    "03047": Southwest arid   # Monahans TX: Ward County, Texas climate division 6 (Trans-Pecos)
+    "53139": Southwest arid   # Stovepipe Wells CA: Death Valley, Mojave Desert
+  # Within a region, candidates with test-period missing <= this are used first.
+  prefer_test_missing: 0.15
+  dev_regions: [Southeast humid, Great Plains, Southwest arid, Mountain West, Midwest]
+  # 25 slots (dev included). Northeast and Pacific are held-out only: unseen-climate test.
+  region_quota:   # revised 2026-12-16: Mountain West 2 -> 4, Southeast humid 6 -> 4
+    Southeast humid: 4
+    Great Plains: 4
+    Southwest arid: 4
+    Mountain West: 4
+    Midwest: 4
+    Northeast: 3
+    Pacific: 2
+  # Development station per region = highest eligible fraction over ALL hours of the development
+  # periods (train + tune + calibrate): it measures usable training data. Pins override the rule.
+  dev_pins:
+    Great Plains: "53182"   # Goodwell 2 SE, OK (approved 2026-12-16)
+  # FINAL station set, fixed 2026-12-16, before any model was fitted. experiments/e1_stations.py uses this list
+  # (the rule-based selection is still computed and saved as rule_selection.csv for the record).
+  # Change vs the rule output: Wolf Point 34 NE MT (94059) -> Brigham City 28 WNW UT (04138):
+  # Wolf Point has >= 50% eligible hours in only 6 of 9 test windows (frozen Nov-Apr);
+  # Brigham City passes every screening criterion and covers 8 of 9.
+  approved:
+    "53878": dev       # Asheville 13 S, NC        Southeast humid
+    "53182": dev       # Goodwell 2 SE, OK         Great Plains
+    "22016": dev       # Panther Junction 2 N, TX  Southwest arid
+    "03063": dev       # La Junta 17 WSW, CO       Mountain West
+    "54810": dev       # Chatham 1 SE, MI          Midwest
+    "23904": heldout   # Batesville 8 WNW, AR
+    "63869": heldout   # Fairhope 3 NE, AL
+    "03759": heldout   # Charlottesville 2 SSE, VA
+    "53968": heldout   # Palestine 6 WNW, TX
+    "04990": heldout   # Sioux Falls 14 NNE, SD
+    "94079": heldout   # Whitman 5 ENE, NE
+    "53139": heldout   # Stovepipe Wells 1 SW, CA
+    "03048": heldout   # Socorro 20 N, NM
+    "53138": heldout   # Baker 5 W, NV
+    "04127": heldout   # Murphy 10 W, ID
+    "94074": heldout   # Nunn 7 NNE, CO
+    "04138": heldout   # Brigham City 28 WNW, UT  (replaces Wolf Point 34 NE, MT)
+    "63849": heldout   # Bowling Green 21 NNE, KY
+    "63838": heldout   # Versailles 3 NNW, KY
+    "23908": heldout   # Joplin 24 N, MO
+    "64758": heldout   # Ithaca 13 E, NY
+    "54794": heldout   # Durham 2 N, NH
+    "54797": heldout   # Kingston 1 W, RI
+    "53152": heldout   # Santa Barbara 11 W, CA
+    "04223": heldout   # Darrington 21 NNE, WA
+  min_separation_km: 150
+
+splits:   # LST calendar, identical at every station; boundaries inclusive
+  train: ["2019-01-01", "2021-12-31"]
+  tune: ["2022-01-01", "2022-12-31"]
+  calibrate: ["2023-01-01", "2023-06-30"]
+  test_windows:
+    - ["2023-07-01", "2023-08-31"]
+    - ["2023-09-01", "2023-10-31"]
+    - ["2023-11-01", "2023-12-31"]
+    - ["2024-01-01", "2024-02-29"]
+    - ["2024-03-01", "2024-04-30"]
+    - ["2024-05-01", "2024-06-30"]
+    - ["2024-07-01", "2024-08-31"]
+    - ["2024-09-01", "2024-10-31"]
+    - ["2024-11-01", "2024-12-31"]
+  warmup_hours: 24
+
+seeds:
+  model: 42
+  fault_tune: [11, 23, 37, 41, 53]
+  fault_test: [101, 202, 303, 404, 505]
