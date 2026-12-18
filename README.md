@@ -151,7 +151,7 @@ revisions 1-4 (steps 1-8, 18, 27 and 28b). Each script writes its CSVs to `resul
 | In-text: alarm-conditional (Mondrian) interval on repaired / abstained / false-alarm hours; gate width sensitivity | `experiments.b13_mondrian_score` | `results/b13_mondrian_score/latest/interval_subsets.csv`, `repaired_station_summary.csv`, `gate_sensitivity.csv` |
 | In-text: coverage by hour type without Kingston; station-level margin of the gate over LOCF | `experiments.b13_eval` | `results/b13_eval/latest/table2_excl_kingston.csv`, `margin_station_tests.csv` |
 | Check: hybrid-v3 false alarms on development stations | `experiments.b13_v3_dev` | `results/b13_v3_dev/latest/detection_overall.csv` |
-| Figures at print size (Figs. 2, risk-coverage, Kingston) | `figs.b13_redraw` | `figs/e3b_anatomy_2x2.pdf`, `figs/b11_risk_coverage.pdf`, `figs/e3d_kingston_case.pdf` |
+| Figures at print size (Fig. 2 and Kingston at 0.85\\textwidth, risk-coverage at 0.9\\textwidth) | `figs.b13_redraw` | `figs/e3b_anatomy_2x2.pdf`, `figs/b11_risk_coverage.pdf`, `figs/e3d_kingston_case.pdf` |
 | Fault table (repository) | `experiments.b11_fault_table` | `results/b11/fault_table.csv` |
 
 ## License
