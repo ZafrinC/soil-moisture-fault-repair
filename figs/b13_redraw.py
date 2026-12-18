@@ -142,36 +142,109 @@ def kingston():
     return save(fig, "e3d_kingston_case")
 
 
+def overlaps(fig):
+    """Display-space check: every visible text box and legend box vs every data curve path and marker extent.
+    Returns a list of (text, artist) collisions (empty = clean)."""
+    fig.canvas.draw()
+    r = fig.canvas.get_renderer()
+    boxes = []
+    for a in fig.axes:
+        for t in a.texts:
+            boxes.append((t.get_text().replace("\n", " / "), t.get_window_extent(r)))
+        lg = a.get_legend()
+        if lg:
+            boxes.append(("legend", lg.get_window_extent(r)))
+    for lg in fig.legends:
+        boxes.append(("legend", lg.get_window_extent(r)))
+    hits = []
+    for a in fig.axes:
+        for ln in a.get_lines():
+            xy = ln.get_xydata()
+            path = ln.get_transform().transform_path(ln.get_path())
+            has_line = ln.get_linestyle() not in ("None", "", " ") and len(xy) > 1
+            ext = ln.get_window_extent(r) if ln.get_marker() not in (None, "None", "", " ") else None
+            for name, bb in boxes:
+                if has_line and path.intersects_bbox(bb, filled=False):
+                    hits.append((name, f"curve {ln.get_label()}"))
+                if ext is not None and ext.overlaps(bb):
+                    hits.append((name, f"marker {ln.get_label()}"))
+    for i in range(len(boxes)):                       # text vs text (including legend boxes)
+        for j in range(i + 1, len(boxes)):
+            if boxes[i][1].overlaps(boxes[j][1]):
+                hits.append((boxes[i][0], f"text {boxes[j][0]}"))
+    for a in fig.axes:                                 # an in-axes legend must stay inside its panel
+        lg = a.get_legend()
+        if lg:
+            lb, ab = lg.get_window_extent(r), a.get_window_extent(r)
+            if lb.x0 < ab.x0 - 0.5 or lb.x1 > ab.x1 + 0.5 or lb.y0 < ab.y0 - 0.5 or lb.y1 > ab.y1 + 0.5:
+                hits.append(("legend", "outside its panel"))
+    return hits
+
+
 def risk_coverage():
     d = ROOT / "results/b11_analyze/latest"
     V = pd.read_csv(d / "a2_gate_variants.csv")
     M = pd.read_csv(d / "a2_gate_matched.csv")
     keys = [k for k in ("heldout", "fresh_v3") if k in set(V["set"])]
-    fig, ax = plt.subplots(1, len(keys), figsize=(W, 2.2), sharey=True, layout="constrained")
-    ax = np.atleast_1d(ax)
     col = {"uncertainty-only (tau_w)": OI["blue"], "agreement-only (tau_d)": OI["orange"],
            "combined c x (0.02, 0.01)": OI["vermillion"]}
     lab = {"uncertainty-only (tau_w)": "width only",          # words, not tau subscripts (mathtext = 5.6 pt)
            "agreement-only (tau_d)": "agreement with LOCF only",
            "combined c x (0.02, 0.01)": "combined (width and agreement)"}
-    for a, k in zip(ax, keys):
-        for v in col:
-            c = V[(V["set"] == k) & (V.variant == v)].sort_values("unresolved_fault")
-            a.plot(100 * c.unresolved_fault, c.rmse_fault, color=col[v], lw=1.0, label=lab[v])
-            a.plot(100 * c.unresolved_fault, c.rmse_fault_locf_filled, color=col[v], lw=0.8, ls="--")
-        fr = M[(M["set"] == k) & M.variant.str.startswith("FROZEN")].iloc[0]
-        a.plot(100 * fr.unresolved_fault, fr.rmse_fault, "k*", ms=7, label="frozen operating point")
-        a.plot(100 * fr.unresolved_fault, fr.rmse_fault_locf_filled, "k*", ms=7, mfc="none")
-        a.set_xlabel("Unresolved fault hours (%)", fontsize=FS)
-        a.text(0.03, 0.97, {"heldout": "held-out (hybrid-v2)", "fresh_v3": "fresh (hybrid-v3)"}[k],
-               transform=a.transAxes, fontsize=FS, va="top")
-        a.set_xlim(0, 40)
-        a.tick_params(labelsize=FS)
-    ax[0].set_ylabel(f"Fault-hour RMSE ({UNIT})", fontsize=FS)
-    ax[-1].legend(fontsize=FS, loc="upper right", frameon=False, handlelength=1.5, borderaxespad=0.2)
-    ax[0].text(0.03, 0.03, "solid: unresolved excluded\ndashed: filled with last trusted value",
-               transform=ax[0].transAxes, fontsize=FS, style="italic")
+    panel = {"heldout": "held-out (hybrid-v2)", "fresh_v3": "fresh (hybrid-v3)"}
+
+    def draw(layout):
+        fig, ax = plt.subplots(1, len(keys), figsize=(W, 2.2), sharey=True, layout="constrained")
+        ax = np.atleast_1d(ax)
+        for a, k in zip(ax, keys):
+            for v in col:
+                c = V[(V["set"] == k) & (V.variant == v)].sort_values("unresolved_fault")
+                a.plot(100 * c.unresolved_fault, c.rmse_fault, color=col[v], lw=1.0, label=lab[v])
+                a.plot(100 * c.unresolved_fault, c.rmse_fault_locf_filled, color=col[v], lw=0.8, ls="--",
+                       label="_dashed")
+            fr = M[(M["set"] == k) & M.variant.str.startswith("FROZEN")].iloc[0]
+            a.plot(100 * fr.unresolved_fault, fr.rmse_fault, "k*", ms=7, label="frozen operating point")
+            a.plot(100 * fr.unresolved_fault, fr.rmse_fault_locf_filled, "k*", ms=7, mfc="none", label="_frozen_filled")
+            a.set_xlabel("Unresolved fault hours (%)", fontsize=FS)
+            a.set_xlim(0, 40)
+            a.set_ylim(0.0400, 0.0585)
+            a.tick_params(labelsize=FS)
+            if layout == "inside":
+                a.text(0.98, 0.03, panel[k], transform=a.transAxes, fontsize=FS, ha="right", va="bottom")
+            else:
+                a.set_title(panel[k], fontsize=FS, pad=2)
+        ax[0].set_ylabel(f"Fault-hour RMSE ({UNIT})", fontsize=FS)
+        h, l = ax[-1].get_legend_handles_labels()
+        if layout == "inside":
+            ax[-1].legend(h, l, fontsize=FS, loc="upper center", ncol=2, frameon=False, handlelength=1.5,
+                          columnspacing=0.8, handletextpad=0.4, borderaxespad=0.15, labelspacing=0.2)
+        else:
+            fig.legend(h, l, fontsize=FS, loc="outside upper center", ncol=4, frameon=False, handlelength=1.5,
+                       columnspacing=1.0, handletextpad=0.4, borderpad=0.0)
+        ax[0].text(0.02, 0.03, "solid: unresolved excluded\ndashed: filled with last trusted value",
+                   transform=ax[0].transAxes, fontsize=FS, style="italic")
+        return fig
+
+    for layout in ("inside", "above"):
+        fig = draw(layout)
+        hits = overlaps(fig)
+        # the legend must also stay inside the figure (no clipping)
+        r = fig.canvas.get_renderer()
+        fb = fig.bbox
+        lgs = [a.get_legend() for a in fig.axes if a.get_legend()] + list(fig.legends)
+        clipped = [lg for lg in lgs if lg.get_window_extent(r).x0 < fb.x0 - 0.5 or lg.get_window_extent(r).x1 > fb.x1 + 0.5]
+        print(f"risk_coverage layout '{layout}': {len(hits)} text/curve overlaps, {len(clipped)} clipped legends",
+              hits[:6])
+        if not hits and not clipped:
+            break
+        plt.close(fig)
+    else:
+        raise SystemExit("no overlap-free layout found")
+    RC_CHECK.update({"layout": layout, "overlaps": len(hits)})
     return save(fig, "b11_risk_coverage")
+
+
+RC_CHECK = {}
 
 
 def main():
@@ -187,7 +260,7 @@ def main():
     for n, f in zip(names, (anatomy, kingston, risk_coverage)):
         size, mpl_min = f()
         pdf_min, wi, hi = pdf_font_sizes(FIG_DIR / f"{n}.pdf")
-        rows.append({"figure": n, "width_in": round(wi, 3), "height_in": round(hi, 3), "min_font_pt_artists": mpl_min,
+        rows.append({"figure": n, **({"layout": RC_CHECK.get("layout"), "text_curve_overlaps": RC_CHECK.get("overlaps")} if n == "b11_risk_coverage" else {}), "width_in": round(wi, 3), "height_in": round(hi, 3), "min_font_pt_artists": mpl_min,
                      "min_font_pt_pdf": pdf_min, "ok_ge_8pt": bool(mpl_min >= FS and (pdf_min or FS) >= FS)})
     R = pd.DataFrame(rows)
     out = ROOT / "results/b13_figures"
